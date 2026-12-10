@@ -15,3 +15,7 @@ test('matches titles ignoring case and accents', () => {
   const extra = [{ id: 'x', title: 'Café Dune', author: 'Anon', year: 1 }];
   assert.equal(filterBooks(extra, '  CAFE ').length, 1);
 });
+
+test('matches authors too', () => {
+  assert.deepEqual(filterBooks(books, 'gibson').map((b) => b.title), ['Neuromancer']);
+});

@@ -8,5 +8,5 @@ function fold(text) {
 export function filterBooks(books, query) {
   const q = fold(String(query ?? '').trim());
   if (!q) return books;
-  return books.filter((b) => fold(b.title).includes(q));
+  return books.filter((b) => fold(b.title).includes(q) || fold(b.author).includes(q));
 }
