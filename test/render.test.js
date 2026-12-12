@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { escapeHtml, renderBookList } from '../src/render.js';
+import { escapeHtml, renderBookList, renderBookDetail, renderStatus } from '../src/render.js';
 import { sampleBooks } from '../src/sample-data.js';
 
 test('escapeHtml escapes markup characters', () => {
@@ -13,4 +13,22 @@ test('renderBookList lists every sample book', () => {
   assert.equal(html.split('<li').length - 1, 6);
   assert.match(html, /Dune/);
   assert.match(html, /1965/);
+});
+
+test('list items link to the book', () => {
+  assert.match(renderBookList(sampleBooks), /href="#\/books\/1"/);
+});
+
+test('renderBookDetail shows the book and a back link', () => {
+  const html = renderBookDetail(sampleBooks[0], '#/?q=dune');
+  assert.match(html, /Dune/);
+  assert.match(html, /href="#\/\?q=dune"/);
+});
+
+test('renderStatus shows loading, empty and error states', () => {
+  assert.match(renderStatus({ state: 'loading' }), /Loading/);
+  assert.match(renderStatus({ state: 'empty' }), /No books/);
+  const error = renderStatus({ state: 'error', message: 'Could not load' });
+  assert.match(error, /Could not load/);
+  assert.match(error, /Retry/);
 });
