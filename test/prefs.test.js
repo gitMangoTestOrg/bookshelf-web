@@ -22,3 +22,9 @@ test('a storage that throws reads as an empty query', () => {
   assert.equal(loadLastQuery(broken), '');
   assert.doesNotThrow(() => saveLastQuery(broken, 'x'));
 });
+
+test('a corrupt stored value reads as an empty query', () => {
+  const s = memory();
+  s.setItem('bookshelf:last-query', '{not json');
+  assert.equal(loadLastQuery(s), '');
+});

@@ -8,7 +8,12 @@ export function loadLastQuery(storage) {
     return '';
   }
   if (raw === null || raw === undefined) return '';
-  const value = JSON.parse(raw);
+  let value;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return '';
+  }
   return typeof value?.q === 'string' ? value.q : '';
 }
 
