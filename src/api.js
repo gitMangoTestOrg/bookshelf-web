@@ -28,7 +28,7 @@ export function createApiClient({ baseUrl, fetch: doFetch = globalThis.fetch }) 
     listBooks(params = {}) {
       const qs = new URLSearchParams();
       for (const [key, value] of Object.entries(params)) {
-        if (value !== undefined && value !== null) qs.set(key, String(value));
+        if (value !== undefined && value !== null && value !== "") qs.set(key, String(value));
       }
       const s = qs.toString();
       return request(`/books${s ? `?${s}` : ''}`);
