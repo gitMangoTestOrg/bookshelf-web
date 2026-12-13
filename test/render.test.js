@@ -32,3 +32,7 @@ test('renderStatus shows loading, empty and error states', () => {
   assert.match(error, /Could not load/);
   assert.match(error, /Retry/);
 });
+
+test('renderStatus escapes the error message', () => {
+  assert.doesNotMatch(renderStatus({ state: 'error', message: '<b>x</b>' }), /<b>x<\/b>/);
+});

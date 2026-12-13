@@ -26,6 +26,6 @@ export function renderBookDetail(book, backHash = '#/') {
 export function renderStatus({ state, message = '' }) {
   if (state === 'loading') return '<p class="status loading">Loading…</p>';
   if (state === 'empty') return `<p class="status empty">${escapeHtml(message || 'No books found.')}</p>`;
-  if (state === 'error') return `<div class="status error"><p>${message}</p><button type="button" class="retry">Retry</button></div>`;
+  if (state === 'error') return `<div class="status error"><p>${escapeHtml(message)}</p><button type="button" class="retry">Retry</button></div>`;
   return '';
 }
