@@ -14,6 +14,13 @@
     <main>
       <h1>Bookshelf</h1>
       <input id="search" type="search" placeholder="Search by title or author" aria-label="Search books" />
+      <select id="sort" aria-label="Sort books">
+        <option value="">Default order</option>
+        <option value="title">Title A–Z</option>
+        <option value="-title">Title Z–A</option>
+        <option value="-year">Newest</option>
+        <option value="year">Oldest</option>
+      </select>
       <div id="app"></div>
     </main>
     <footer class="site-footer">
