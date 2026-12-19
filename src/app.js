@@ -1,25 +1,45 @@
-import { renderBookDetail, renderBookList } from './render.js';
-import { sampleBooks } from './sample-data.js';
-import { filterBooks } from './search.js';
+import { renderBookDetail, renderBookList, renderStatus } from './render.js';
+import { createApiClient } from './api.js';
 import { formatHash, parseHash } from './router.js';
 import { loadLastQuery, saveLastQuery } from './prefs.js';
 
 const hasDom = typeof document !== 'undefined';
 const root = hasDom ? document.getElementById('app') : null;
 const searchInput = hasDom ? document.getElementById('search') : null;
+const apiMeta = hasDom ? document.querySelector('meta[name="api-base"]') : null;
+const api = createApiClient({ baseUrl: apiMeta?.content || 'http://localhost:3000' });
 
-function show() {
+function showError(message, retry) {
+  root.innerHTML = renderStatus({ state: 'error', message });
+  root.querySelector('.retry')?.addEventListener('click', retry);
+}
+
+async function showDetail(id) {
+  root.innerHTML = renderStatus({ state: 'loading' });
+  try {
+    const book = await api.getBook(id);
+    root.innerHTML = renderBookDetail(book, '#/');
+  } catch (err) {
+    showError(err.message, () => showDetail(id));
+  }
+}
+
+async function show() {
   if (!root) return;
   const route = parseHash(location.hash);
-  if (route.view === 'detail') {
-    const book = sampleBooks.find((b) => b.id === route.id);
-    root.innerHTML = book ? renderBookDetail(book, '#/') : '<p class="status empty">No such book.</p>';
-    return;
-  }
+  if (route.view === 'detail') return showDetail(route.id);
   const q = route.query.q;
   saveLastQuery(localStorage, q);
   if (searchInput) searchInput.value = q;
-  root.innerHTML = renderBookList(filterBooks(sampleBooks, q));
+  root.innerHTML = renderStatus({ state: 'loading' });
+  try {
+    const { items } = await api.listBooks({ q });
+    root.innerHTML = items.length
+      ? renderBookList(items)
+      : renderStatus({ state: 'empty', message: 'No books match this search.' });
+  } catch (err) {
+    showError(err.message, show);
+  }
 }
 
 if (root) {
