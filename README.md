@@ -9,3 +9,13 @@ and no dependencies.
 - Test: `npm test` (`node --test`).
 - Every pull request that changes behaviour adds a note under `changes/`; CI checks it
   (`scripts/check-changes.mjs`). Titles starting `docs:`, `test:` or `chore:`, and reverts, are exempt.
+
+## Run locally
+
+1. Serve the folder with a static server, for example `npx serve -l 8000 .` or `python3 -m http.server 8000`,
+   then open `http://localhost:8000`.
+2. Point the page at a running bookshelf-api. The base URL is the `api-base` meta tag in `index.html`
+   (default `http://localhost:3000`); change it if the API runs somewhere else.
+3. Start bookshelf-api with `CORS_ORIGIN=http://localhost:8000`, the origin of the static server above, so the
+   browser may call it. The API's default allowed origin is `http://localhost:5173`, which this page does not use.
+4. Run the tests with `npm test`.
