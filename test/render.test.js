@@ -36,3 +36,23 @@ test('renderStatus shows loading, empty and error states', () => {
 test('renderStatus escapes the error message', () => {
   assert.doesNotMatch(renderStatus({ state: 'error', message: '<b>x</b>' }), /<b>x<\/b>/);
 });
+
+test('a book without author or year renders without "undefined"', () => {
+  const html = renderBookList([{ id: '7', title: 'Untitled' }]);
+  assert.match(html, /Untitled/);
+  assert.doesNotMatch(html, /undefined/);
+});
+
+test('an empty list renders an empty list, not broken markup', () => {
+  assert.equal(renderBookList([]), '<ul class="books"></ul>');
+});
+
+test('HTML in a title or author is escaped in the list and the detail', () => {
+  const book = { id: '8', title: '<i>Bad</i>', author: '<img src=x>', year: 2000 };
+  const list = renderBookList([book]);
+  const detail = renderBookDetail(book);
+  assert.doesNotMatch(list, /<i>Bad<\/i>/);
+  assert.match(list, /&lt;i&gt;Bad&lt;\/i&gt;/);
+  assert.doesNotMatch(detail, /<img src=x>/);
+  assert.match(detail, /&lt;img src=x&gt;/);
+});
