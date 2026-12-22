@@ -10,6 +10,7 @@ const searchInput = hasDom ? document.getElementById('search') : null;
 const sortSelect = hasDom ? document.getElementById('sort') : null;
 const apiMeta = hasDom ? document.querySelector('meta[name="api-base"]') : null;
 const api = createApiClient({ baseUrl: apiMeta?.content || 'http://localhost:3000' });
+let listState = { q: '', page: 1, sort: '' };
 
 function showError(message, retry) {
   root.innerHTML = renderStatus({ state: 'error', message });
@@ -30,7 +31,7 @@ async function showDetail(id) {
   root.innerHTML = renderStatus({ state: 'loading' });
   try {
     const book = await api.getBook(id);
-    root.innerHTML = renderBookDetail(book, '#/');
+    root.innerHTML = renderBookDetail(book, formatHash({ view: 'list', query: listState }));
   } catch (err) {
     showError(err.message, () => showDetail(id));
   }
@@ -41,6 +42,7 @@ async function show() {
   const route = parseHash(location.hash);
   if (route.view === 'detail') return showDetail(route.id);
   const { q, page, sort } = route.query;
+  listState = { q, page, sort };
   saveLastQuery(localStorage, q);
   if (searchInput) searchInput.value = q;
   if (sortSelect) sortSelect.value = sort;
