@@ -25,3 +25,9 @@ test('cycles through light, dark and system', () => {
   assert.equal(nextTheme('dark'), 'system');
   assert.equal(nextTheme('system'), 'light');
 });
+
+test('an unknown stored value falls back to system', () => {
+  const storage = memory();
+  storage.setItem('bookshelf.theme', 'purple');
+  assert.equal(loadTheme(storage), 'system');
+});

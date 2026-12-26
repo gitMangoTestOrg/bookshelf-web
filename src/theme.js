@@ -4,7 +4,8 @@ export const THEMES = ['light', 'dark', 'system'];
 const KEY = 'bookshelf.theme';
 
 export function loadTheme(storage) {
-  return storage.getItem(KEY) || 'system';
+  const stored = storage.getItem(KEY);
+  return THEMES.includes(stored) ? stored : 'system';
 }
 
 export function saveTheme(storage, theme) {
