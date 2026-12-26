@@ -3,18 +3,19 @@ import { createApiClient } from './api.js';
 import { formatHash, parseHash } from './router.js';
 import { pageLinks } from './pager.js';
 import { loadLastQuery, saveLastQuery } from './prefs.js';
+import { on, qs, setHtml } from './dom.js';
 
 const hasDom = typeof document !== 'undefined';
-const root = hasDom ? document.getElementById('app') : null;
-const searchInput = hasDom ? document.getElementById('search') : null;
-const sortSelect = hasDom ? document.getElementById('sort') : null;
-const apiMeta = hasDom ? document.querySelector('meta[name="api-base"]') : null;
+const root = hasDom ? qs('#app') : null;
+const searchInput = hasDom ? qs('#search') : null;
+const sortSelect = hasDom ? qs('#sort') : null;
+const apiMeta = hasDom ? qs('meta[name="api-base"]') : null;
 const api = createApiClient({ baseUrl: apiMeta?.content || 'http://localhost:3000' });
 let listState = { q: '', page: 1, sort: '' };
 
 function showError(message, retry) {
-  root.innerHTML = renderStatus({ state: 'error', message });
-  root.querySelector('.retry')?.addEventListener('click', retry);
+  setHtml(root, renderStatus({ state: 'error', message }));
+  on(qs('.retry', root), 'click', retry);
 }
 
 function renderPager({ q, sort }, page, pages) {
@@ -28,10 +29,10 @@ function renderPager({ q, sort }, page, pages) {
 }
 
 async function showDetail(id) {
-  root.innerHTML = renderStatus({ state: 'loading' });
+  setHtml(root, renderStatus({ state: 'loading' }));
   try {
     const book = await api.getBook(id);
-    root.innerHTML = renderBookDetail(book, formatHash({ view: 'list', query: listState }));
+    setHtml(root, renderBookDetail(book, formatHash({ view: 'list', query: listState })));
   } catch (err) {
     showError(err.message, () => showDetail(id));
   }
@@ -46,13 +47,13 @@ async function show() {
   saveLastQuery(localStorage, q);
   if (searchInput) searchInput.value = q;
   if (sortSelect) sortSelect.value = sort;
-  root.innerHTML = renderStatus({ state: 'loading' });
+  setHtml(root, renderStatus({ state: 'loading' }));
   try {
     const answer = await api.listBooks({ q, page, sort });
     const pages = Number.isInteger(answer.pages) ? answer.pages : 1;
-    root.innerHTML = answer.items.length
+    setHtml(root, answer.items.length
       ? renderBookList(answer.items) + renderPager({ q, sort }, page, pages)
-      : renderStatus({ state: 'empty', message: 'No books match this search.' });
+      : renderStatus({ state: 'empty', message: 'No books match this search.' }));
   } catch (err) {
     showError(err.message, show);
   }
@@ -63,11 +64,11 @@ if (root) {
     const last = loadLastQuery(localStorage);
     if (last) location.hash = formatHash({ view: 'list', query: { q: last } });
   }
-  window.addEventListener('hashchange', show);
-  searchInput?.addEventListener('input', () => {
+  on(window, 'hashchange', show);
+  on(searchInput, 'input', () => {
     location.hash = formatHash({ view: 'list', query: { q: searchInput.value } });
   });
-  sortSelect?.addEventListener('change', () => {
+  on(sortSelect, 'change', () => {
     const { q, page } = parseHash(location.hash).query;
     location.hash = formatHash({ view: 'list', query: { q, page, sort: sortSelect.value } });
   });
